@@ -626,6 +626,11 @@ createTranslationalEquationsOfMotionEnvironmentUpdaterSettings( const basic_astr
                         break;
                     case yarkovsky_acceleration:
                         break;
+                    case rtg_acceleration: {
+                        singleAccelerationUpdateNeeds[ body_rotational_state_update ].push_back( acceleratedBodyIterator->first );
+                        singleAccelerationUpdateNeeds[ body_mass_update ].push_back( acceleratedBodyIterator->first );
+                        break;
+                    }
                     case custom_acceleration:
                         break;
                     case einstein_infeld_hoffmann_acceleration: {

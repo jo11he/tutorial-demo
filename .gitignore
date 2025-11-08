@@ -19,6 +19,7 @@ boost-numpy-eigen-*-Linux.tar.gz
 # Common build output folders
 cmake-build-debug/
 cmake-build-release/
+cmake-build-unittest/
 build/
 .build/
 cmake_build-debug/

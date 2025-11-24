@@ -47,6 +47,7 @@
 #include "tudat/astro/orbit_determination/estimatable_parameters/referencePointPosition.h"
 #include "tudat/astro/orbit_determination/estimatable_parameters/gravityFieldVariationParameters.h"
 #include "tudat/astro/orbit_determination/estimatable_parameters/iauRotationModelParameters.h"
+#include "tudat/astro/orbit_determination/estimatable_parameters/rtgForceVector.h"
 #include "tudat/astro/relativity/metric.h"
 #include "tudat/simulation/estimation_setup/estimatableParameterSettings.h"
 #include "tudat/simulation/propagation_setup/dynamicsSimulator.h"
@@ -187,6 +188,32 @@ std::vector< std::shared_ptr< basic_astrodynamics::AccelerationModel3d > > getAc
             }
             break;
         }
+
+        // rtg force parameters (vector & magnitude), to be linked to rtgAccelerationModel
+        case rtg_force_vector:
+          case rtg_force_vector_magnitude: {
+          // Check if acceleration model with required bodies undergoing/exerting accelerations exist
+
+            if( accelerationModelMap.count( parameterSettings->parameterType_.second.first ) != 0 )
+            {
+              if( accelerationModelMap.at( parameterSettings->parameterType_.second.first )
+                          .count( parameterSettings->parameterType_.second.first ) != 0 )
+
+                { // Retrieve acceleration model.
+                    std::vector< std::shared_ptr< basic_astrodynamics::AccelerationModel< Eigen::Vector3d > > >
+                        accelerationModelListToCheck = accelerationModelMap.at( parameterSettings->parameterType_.second.first )
+                                                               .at( parameterSettings->parameterType_.second.first );
+                    for( unsigned int i = 0; i < accelerationModelListToCheck.size( ); i++ )
+                        {
+                            if( basic_astrodynamics::getAccelerationModelType( accelerationModelListToCheck[ i ] ) ==
+                            basic_astrodynamics::rtg_acceleration )
+                                {accelerationModelList.push_back( accelerationModelListToCheck[ i ] );}
+                        }
+                }
+            }
+            break;
+         }
+
         // Inverse tidal quality factor to be linked to direct tidal acceleration
         case inverse_tidal_quality_factor: {
             std::shared_ptr< InverseTidalQualityFactorEstimatableParameterSettings > qualityFactorSettings =

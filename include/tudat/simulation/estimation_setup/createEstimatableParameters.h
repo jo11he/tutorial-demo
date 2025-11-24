@@ -1858,6 +1858,59 @@ std::shared_ptr< estimatable_parameters::EstimatableParameter< Eigen::VectorXd >
                 }
                 break;
             }
+
+            case rtg_force_vector: {
+                if( propagatorSettings == nullptr )
+                {
+                    throw std::runtime_error( "Error when creating rtg_force_vector parameter, no propagatorSettings provided." );
+                }
+
+                /*// Check input consistency --> redundant, no dynamic casting to be done, since rtg force vector settings object is of base class EstimatableParameterSettings type
+                std::shared_ptr< EstimatableParameterSettings > rtgAccelerationSettings =
+                        std::dynamic_pointer_cast< EstimatableParameterSettings >( vectorParameterName );
+                if( empiricalAccelerationSettings == nullptr )
+                {
+                    throw std::runtime_error(
+                            "Error when trying to make constant empirical acceleration coefficients parameter, settings type "
+                            "inconsistent" );
+                }
+                else
+                {*/
+
+                std::vector< std::shared_ptr< basic_astrodynamics::AccelerationModel3d > > associatedAccelerationModels =
+                        getAccelerationModelsListForParametersFromBase< InitialStateParameterType, TimeType >( propagatorSettings,
+                                                                                                               vectorParameterName );
+
+                if (associatedAccelerationModels.size( )==0)
+                {
+                  throw std::runtime_error(
+                    "Error when trying to make rtg force vector parameter, no acceleration model found. ");
+                } else if (associatedAccelerationModels.size( )>1)
+                {
+                  throw std::runtime_error(
+                    "Error when trying to make rtg force vector parameter, more than one acceleration model found. ");
+                }
+
+                // Create parameter object
+                std::shared_ptr< system_models::RTGAccelerationModel > rtgAccelerationModel =
+                  std::dynamic_pointer_cast< system_models::RTGAccelerationModel > (associatedAccelerationModels.at(0));
+
+                if (rtgAccelerationModel == nullptr)
+                {
+                  throw std::runtime_error(
+                          "Error, expected RTGAccelerationModel when creating rtg_force_vector parameter" );
+                }
+
+                // Create rtg force vector parameter
+                vectorParameterToEstimate = std::make_shared< RTGForceVector >(
+                        rtgAccelerationModel,
+                        vectorParameterName->parameterType_.second.first);
+
+                break;
+
+            }
+
+
             case arc_wise_radiation_pressure_coefficient: {
                 // Check input consistency
                 std::shared_ptr< ArcWiseRadiationPressureCoefficientEstimatableParameterSettings > radiationPressureCoefficientSettings =
